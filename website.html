@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THEPRIMES TICKET - Add to Server</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --bg-secondary: #12121a;
+            --fg: #e8e8f0;
+            --muted: #6b6b80;
+            --accent: #ff006e;
+            --accent-glow: rgba(255, 0, 110, 0.4);
+            --card: #161620;
+            --border: #2a2a3a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(255, 0, 110, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 110, 0.02) 0%, transparent 50%),
+                radial-gradient(circle at 40% 60%, rgba(255, 0, 110, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Ffilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            z-index: 2;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, var(--accent), #ff6b9d);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--fg), var(--muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .card p {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .server-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .server-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .server-item:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        .server-item.selected {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .server-item.selected::before {
+            content: '✓';
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .server-name {
+            font-weight: 500;
+            color: var(--fg);
+            flex: 1;
+        }
+
+        .server-id {
+            font-size: 0.75rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent), #ff6b9d);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+
+        .oauth-info {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .oauth-info h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .oauth-info p {
+            color: var(--muted);
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--muted);
+            font-size: 0.875rem;
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background effects -->
+    <div class="bg-pattern"></div>
+    <div class="noise-overlay"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">TICKET</div>
+            <h1>THEPRIMES TICKET</h1>
+            <p>Modern Discord Ticket Bot</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Left Card - Features -->
+            <div class="card">
+                <h2>🎫 Features</h2>
+                <p>THEPRIMES TICKET is a modern, feature-rich Discord ticket bot designed for communities of all sizes. Create tickets in seconds with beautiful modals, close buttons, and auto-transcripts.</p>
+                
+                <ul class="space-y-2 text-sm">
+                    <li><span class="text-accent">✓</span> Modal-based ticket creation</li>
+                    <li><span class="text-accent">✓</span> Close & claim buttons</li>
+                    <li><span class="text-accent">✓</span> Auto-generated transcripts</li>
+                    <li><span class="text-accent">✓</span> Permission system</li>
+                    <li><span class="text-accent">✓</span> Rate limiting</li>
+                    <li><span class="text-accent">✓</span> Slash commands</li>
+                </ul>
+            </div>
+
+            <!-- Right Card - Add to Server -->
+            <div class="card">
+                <h2>📱 Add Bot to Server</h2>
+                
+                <p class="text-sm text-muted mb-4">Connect THEPRIMES TICKET to your Discord server</p>
+                
+                <div id="serverSelection">
+                    <p class="text-muted text-sm mb-4">Select your server:</p>
+                    <div class="server-list" id="serverList">
+                        <!-- Servers will be loaded here -->
+                    </div>
+                    
+                    <button class="btn-primary" id="addBotBtn">
+                        Add THEPRIMES TICKET to Selected Server
+                    </button>
+                </div>
+
+                <p class="text-muted text-center text-sm mt-4">
+                    Need help? <a href="#" onclick="event.preventDefault(); showConcept('setup')">View setup guide</a>
+                </p>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>THEPRIMES TICKET • Made with ❤️ for the Discord community</p>
+            <p>Version 1.0.0</p>
+        </footer>
+    </div>
+
+    <script>
+        // Concept state
+        const servers = [
+            { id: '123456789', name: 'THEPRIMES Official', memberCount: 15420 },
+            { id: '987654321', name: 'Gaming Community', memberCount: 3890 },
+            { id: '112233445', name: 'Music Bot Server', memberCount: 8920 },
+            { id: '556677889', name: 'Dev Talk', memberCount: 1250 },
+        ];
+
+        let selectedServer = null;
+
+        // DOM Elements
+        const serverSelection = document.getElementById('serverSelection');
+        const serverList = document.getElementById('serverList');
+        const addBotBtn = document.getElementById('addBotBtn');
+        const oauthStatus = document.getElementById('oauthStatus');
+        const authorizeBtn = document.getElementById('authorizeBtn');
+
+        // Render server list
+        function renderServers() {
+            serverList.innerHTML = servers.map(server => `
+                <div class="server-item ${selectedServer && selectedServer.id === server.id ? 'selected' : ''}" 
+                     data-server-id="${server.id}" 
+                     onclick="selectServer('${server.id}')">
+                    <span class="server-name">${server.name}</span>
+                    <span class="server-id">(${server.memberCount} members)</span>
+                </div>
+            `).join('');
+        }
+
+        // Select server
+        function selectServer(serverId) {
+            selectedServer = servers.find(s => s.id === serverId);
+            renderServers();
+        }
+
+        // Show OAuth status
+        function showOAuthStatus() {
+            serverSelection.classList.add('hidden');
+            oauthStatus.classList.remove('hidden');
+        }
+
+        // Add bot to server (concept)
+    function addBotToServer(serverId) {
+    // Discord OAuth2 authorization URL
+    const discordAuthUrl = "https://discord.com/oauth2/authorize?client_id=1586052596538277910&permissions=8&response_type=code&redirect_uri=https%3A%2F%2Fprimesbot.netlify.app%2Fcallback&integration_type=0&scope=identify+guilds+bot";
+    
+    // Redirect user to Discord to authorize the bot
+    window.location.href = discordAuthUrl;
+}
+
+        // Initialize
+        renderServers();
+
+        // Event listeners
+        addBotBtn.addEventListener('click', () => {
+            if (selectedServer) {
+                addBotToServer(selectedServer.id);
+            } else {
+                alert('Please select a server first!');
+            }
+        });
+
+        // Concept navigation
+        function showConcept(type) {
+            // In a real website, this would show different sections
+            console.log(`Showing concept: ${type}`);
+        }
+    </script>
+</body>
+</html>
